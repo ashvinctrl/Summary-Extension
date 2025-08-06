@@ -1,0 +1,42 @@
+{
+  "name": "youtube-video-summarizer",
+  "version": "1.0.0",
+  "description": "A browser extension that summarizes YouTube videos and displays summaries alongside the video content",
+  "main": "content.js",
+  "scripts": {
+    "build": "echo 'Extension ready for loading'",
+    "dev": "echo 'Load extension in browser developer mode'",
+    "package": "zip -r youtube-summarizer.zip . -x '*.git*' 'node_modules/*' '*.zip'",
+    "lint": "echo 'Linting not configured yet'"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/your-username/youtube-video-summarizer.git"
+  },
+  "keywords": [
+    "youtube",
+    "summarizer",
+    "browser-extension",
+    "chrome-extension",
+    "firefox-addon",
+    "video-summary",
+    "nlp",
+    "content-extraction"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/your-username/youtube-video-summarizer/issues"
+  },
+  "homepage": "https://github.com/your-username/youtube-video-summarizer#readme",
+  "devDependencies": {},
+  "dependencies": {},
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "browser": {
+    "fs": false,
+    "path": false,
+    "os": false
+  }
+}
