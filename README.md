@@ -1,170 +1,76 @@
-# YouTube Video Summarizer Extension
+# Summary Extension
 
-A Chrome/Firefox browser extension that automatically summarizes YouTube videos and displays the summary alongside the video content.
+[![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
+[![Chrome Extension](https://img.shields.io/badge/Chrome_Extension-4285F4?style=flat-square&logo=google-chrome&logoColor=white)](https://developer.chrome.com/docs/extensions/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green?style=flat-square)](LICENSE)
+
+Chrome extension that summarizes any web page with one click — extracts the main content and condenses it into a short summary and key points directly in the browser, no external service required.
 
 ## Features
 
-- 📝 **Automatic Video Summarization**: Extract key information from YouTube videos
-- 🔑 **Key Points Extraction**: Highlight the most important parts of the video
-- 🎨 **Clean UI Integration**: Seamlessly integrates with YouTube's interface
-- ⚙️ **Customizable Settings**: Control auto-summarization and display preferences
-- 🌙 **Dark Mode Support**: Adapts to your preferred theme
-- 📱 **Responsive Design**: Works on different screen sizes
+- **One-click summarization** — works on articles, blog posts, documentation, and news pages
+- **Key points extraction** — surfaces the most important sentences alongside the full summary
+- **YouTube transcript support** — extracts captions from YouTube videos when available
+- **Inline UI** — summary panel appears alongside the page content, no tab switching
+- **Dark mode** — adapts to the browser's preferred color scheme
+- **Persistent settings** — auto-summarize toggle and display preferences saved via `chrome.storage`
 
-## Installation
+## Installation (development)
 
-### Method 1: Load as Unpacked Extension (Development)
-
-1. Open Chrome and navigate to `chrome://extensions/`
-2. Enable "Developer mode" in the top right corner
-3. Click "Load unpacked" and select the extension folder
-4. The extension will appear in your browser toolbar
-
-### Method 2: Firefox Installation
-
-1. Open Firefox and navigate to `about:debugging`
-2. Click "This Firefox"
-3. Click "Load Temporary Add-on"
-4. Select the `manifest.json` file from the extension folder
+1. Clone the repository
+   ```bash
+   git clone https://github.com/ashvinctrl/Summary-Extension.git
+   ```
+2. Open `chrome://extensions/` in Chrome
+3. Enable **Developer mode** (toggle top-right)
+4. Click **Load unpacked** and select the cloned folder
+5. The extension icon appears in your browser toolbar
 
 ## Usage
 
-1. **Navigate to YouTube**: Go to any YouTube video page
-2. **Find the Summary Panel**: Look for the "📝 Video Summary" panel on the right side of the video
-3. **Generate Summary**: Click the "Generate Summary" button
-4. **View Results**: The extension will analyze the video and display:
-   - A concise summary of the video content
-   - Key points extracted from the video
-   - Video metadata (title, channel, duration)
+1. Navigate to any article or YouTube video
+2. Click the extension icon to open the popup, or find the **Summary** panel injected into the page
+3. Click **Generate Summary**
+4. Read the condensed summary and key points
 
-## How It Works
+## How it works
 
-The extension uses several techniques to generate summaries:
+The extension runs entirely client-side:
 
-1. **Content Extraction**: Attempts to extract captions/transcripts from YouTube videos
-2. **Text Processing**: Analyzes the extracted text using natural language processing
-3. **Extractive Summarization**: Identifies and ranks the most important sentences
-4. **Key Point Extraction**: Highlights critical information and main topics
+1. `content.js` extracts the page's main text using DOM traversal (falls back to `document.body.innerText`)
+2. For YouTube, it scrapes the transcript track from the player API
+3. The text is scored sentence-by-sentence using TF-IDF-style frequency analysis
+4. The top-ranked sentences are assembled into the summary and key points list
+5. Results are injected into the page DOM and also displayed in `popup.html`
 
-## Settings
-
-Access the settings through the extension popup:
-
-- **Auto-summarize**: Automatically generate summaries when videos load
-- **Show key points**: Display extracted key points alongside the summary
-- **Dark mode**: Toggle dark theme support
-
-## Technical Details
-
-### Files Structure
+## File structure
 
 ```
-├── manifest.json          # Extension configuration
-├── content.js             # Main content script for YouTube integration
-├── background.js          # Background service worker
-├── popup.html             # Extension popup interface
-├── popup.js               # Popup functionality
-├── styles.css             # UI styling
-├── icons/                 # Extension icons
-└── README.md              # This file
+manifest.json     Extension manifest (Manifest V3)
+content.js        Page content extraction and summary injection
+background.js     Service worker — handles extension lifecycle
+popup.html        Toolbar popup UI
+popup.js          Popup logic and settings management
+styles.css        Panel and popup styling
+icons/            Extension icons (16, 48, 128 px)
 ```
 
-### Permissions Required
+## Permissions
 
-- `activeTab`: Access to the current YouTube tab
-- `storage`: Save user preferences
-- `scripting`: Inject content scripts
-- `https://www.youtube.com/*`: Access to YouTube pages
-
-## Limitations
-
-- **Caption Dependency**: Summarization quality depends on available captions/transcripts
-- **Language Support**: Currently optimized for English content
-- **API Limitations**: Uses basic extractive summarization (can be enhanced with AI APIs)
-- **YouTube Changes**: May require updates if YouTube changes its interface
-
-## Future Enhancements
-
-- 🤖 **AI Integration**: Connect with OpenAI, Google Cloud, or other AI services for better summaries
-- 🌍 **Multi-language Support**: Support for videos in different languages
-- 💾 **Summary History**: Save and manage previous summaries
-- 📊 **Analytics**: Track summarization statistics
-- 🔗 **Export Options**: Export summaries to various formats
-- 🎯 **Topic Classification**: Categorize videos by topic/subject
-
-## Development
-
-### Setup Development Environment
-
-1. Clone or download the extension files
-2. Make sure you have a modern web browser (Chrome/Firefox)
-3. Follow the installation instructions above for development mode
-
-### Customization
-
-#### Adding AI-Powered Summarization
-
-To integrate with AI services like OpenAI:
-
-```javascript
-// In content.js, replace the generateExtractiveSummary method
-async generateAISummary(text) {
-  const response = await fetch('https://api.openai.com/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      'Authorization': 'Bearer YOUR_API_KEY',
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({
-      model: 'gpt-3.5-turbo',
-      messages: [{
-        role: 'user',
-        content: `Summarize this video transcript: ${text}`
-      }]
-    })
-  });
-  
-  const data = await response.json();
-  return data.choices[0].message.content;
-}
-```
-
-#### Styling Customization
-
-Modify `styles.css` to change the appearance:
-
-```css
-/* Custom color scheme */
-.summarizer-header {
-  background: linear-gradient(135deg, #your-color1, #your-color2);
-}
-```
-
-## Troubleshooting
-
-### Common Issues
-
-1. **Extension doesn't appear**: Make sure developer mode is enabled
-2. **No summary generated**: Check if the video has captions available
-3. **Styling issues**: Clear browser cache and reload the extension
-4. **Permission errors**: Ensure all required permissions are granted
-
-### Debug Mode
-
-Enable debug logging by opening browser developer tools (F12) and checking the console for error messages.
+| Permission | Reason |
+|---|---|
+| `activeTab` | Read content from the current tab |
+| `storage` | Persist user preferences |
+| `scripting` | Inject content scripts on demand |
+| `https://www.youtube.com/*` | Access YouTube transcript data |
 
 ## Contributing
 
 1. Fork the repository
 2. Create a feature branch
-3. Make your changes
-4. Test thoroughly
-5. Submit a pull request
+3. Test in both Chrome and a Chromium-based browser before opening a PR
+4. Submit a pull request
 
 ## License
 
-This project is open source and available under the [MIT License](LICENSE).
-
-## Disclaimer
-
-This extension is for educational and personal use. It respects YouTube's terms of service and does not store or redistribute video content. All summarization is performed locally in the browser.
+MIT
